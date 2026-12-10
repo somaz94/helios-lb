@@ -184,3 +184,4 @@ make pr title="feat: add IP allocation"    # Test → push → create PR
 - **Testing**: Ginkgo/Gomega + envtest
 - **Docker**: Multi-stage distroless, multi-arch support
 - **Tools**: controller-gen, kustomize, envtest, golangci-lint
+- **Unwired CRD fields**: `spec.method`, `spec.service` and `spec.protocol` are validated (CRD enum, webhook weights check) but the controller never reads them, and `cmd/main.go` hardcodes RoundRobin; the enum value `Random` also differs from the `random` constant in `internal/loadbalancer/types.go`. Every fix is a design decision with a release cost: wiring `method` changes behaviour for existing configs (MINOR), removing `service` / `protocol` is a breaking schema change (MAJOR or a new API version), and documenting them as reserved is a PATCH. Decide before editing `api/v1/heliosconfig_types.go` or `cmd/main.go`. (Deferred 2026-06-02.)
